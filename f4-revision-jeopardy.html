@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>會計複習 Jeopardy</title>
+    <style>
+        :root {
+            --blue-dark: #060CE9;
+            --blue-light: #111bb3;
+            --gold: #FFCC00;
+            --white: #FFFFFF;
+            --gray: #cccccc;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Microsoft JhengHei', sans-serif;
+            background-color: #000;
+            color: var(--white);
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--gold);
+            text-shadow: 2px 2px #000;
+            margin-bottom: 10px;
+        }
+
+        /* Setup Screen */
+        #setup-screen {
+            background-color: #1a1a1a;
+            border: 3px solid var(--gold);
+            border-radius: 10px;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+        }
+
+        input[type="number"] {
+            font-size: 1.2rem;
+            padding: 8px;
+            width: 80px;
+            text-align: center;
+            border-radius: 5px;
+            border: none;
+            margin: 10px;
+        }
+
+        button {
+            background-color: var(--gold);
+            color: #000;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background-color: #fff;
+            transform: scale(1.05);
+        }
+
+        /* Game Screen */
+        #game-screen {
+            display: none;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+
+        .category-header {
+            background-color: var(--blue-dark);
+            border: 2px solid var(--white);
+            color: var(--gold);
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 20px 10px;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+        }
+
+        .category-header span {
+            font-size: 0.9rem;
+            color: var(--white);
+            margin-top: 5px;
+        }
+
+        .question-btn {
+            background-color: var(--blue-dark);
+            border: 2px solid var(--white);
+            color: var(--gold);
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 25px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .question-btn:hover {
+            background-color: var(--blue-light);
+            color: #fff;
+        }
+
+        .question-btn:disabled {
+            background-color: #333;
+            color: #666;
+            border-color: #444;
+            cursor: not-allowed;
+        }
+
+        /* Scoreboard */
+        #scoreboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            padding: 20px;
+            background-color: #111;
+            border-top: 3px solid var(--gold);
+        }
+
+        .player-card {
+            background-color: #222;
+            border: 2px solid var(--gold);
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 150px;
+        }
+
+        .player-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .player-score {
+            font-size: 1.8rem;
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .score-controls button {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+            margin: 5px 2px 0 2px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 10;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--blue-dark);
+            border: 4px solid var(--gold);
+            border-radius: 15px;
+            width: 80%;
+            max-width: 800px;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        #modal-question {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        #modal-answer {
+            font-size: 1.6rem;
+            color: var(--gold);
+            margin-bottom: 30px;
+            display: none;
+            padding: 15px;
+            border: 2px dashed var(--white);
+            border-radius: 8px;
+            background-color: rgba(0,0,0,0.3);
+        }
+
+        .modal-actions button {
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>💰 會計大挑戰 (Jeopardy) 💰</h1>
+    <p>💡 $100-$500 分數將對應 1 至 5 分的 Bonus 加分！</p>
+
+    <div id="setup-screen">
+        <h2>👥 遊戲準備</h2>
+        <label for="player-count">請輸入參賽組別/人數：</label><br>
+        <input type="number" id="player-count" min="1" max="10" value="3"><br><br>
+        <button onclick="startGame()">🚀 開始遊戲</button>
+    </div>
+
+    <div id="game-screen">
+        <div class="grid-container" id="board">
+            </div>
+
+        <div id="scoreboard"></div>
+    </div>
+
+    <div id="question-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-title" style="color: var(--gold);"></h2>
+            <hr border="1" color="#fff">
+            <div id="modal-question"></div>
+            <div id="modal-answer"></div>
+            
+            <div class="modal-actions">
+                <button id="btn-show-answer" onclick="showAnswer()" style="background-color: #fff;">👁️ 顯示答案</button>
+                <div id="score-award-zone" style="margin-top: 20px; display: none;">
+                    <p>請選擇獲得此分數的組別：</p>
+                    <div id="award-buttons"></div>
+                    <br>
+                    <button onclick="closeModal()" style="background-color: var(--gray);">❌ 無人答對 / 關閉</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 題目數據庫 (依據 HKDSE BAFS 課程編制)
+        const categories = [
+            { id: "cb", name: "現金簿", eng: "Cash Book" },
+            { id: "pc", name: "零用現金簿", eng: "Petty Cash Book" },
+            { id: "brs", name: "銀行往來調節表", eng: "Bank Reconciliation Statement" }
+        ];
+
+        const questions = {
+            "cb": {
+                100: {
+                    q: "在會計學上，什麼是「對銷項目」(Contra entry)？",
+                    a: "同時影響借貸雙方「現金欄 (Cash column)」和「銀行欄 (Bank column)」的交易。"
+                },
+                200: {
+                    q: "企業「從銀行提取現金 $1,000 備用」，在三欄式現金簿中屬於收款、付款還是對銷項目？",
+                    a: "對銷項目 (Contra entry)。[借記：現金欄，貸記：銀行欄]"
+                },
+                300: {
+                    q: "三欄式現金簿 (Three-column Cash Book) 比起雙欄式現金簿，多了哪兩個用作記錄給予客戶或供應商扣減的欄位？",
+                    a: "銷貨折扣 (Discount Allowed) 欄 和 購貨折扣 (Discount Received) 欄。"
+                },
+                400: {
+                    q: "賒銷貨品給客戶，客戶在折扣期內以支票付款。這筆交易在現金簿中應記入哪一邊？需要填寫哪幾個欄位？",
+                    a: "借方 (Debit side)。需要填寫：銀行 (Bank) 欄 及 銷貨折扣 (Discount Allowed) 欄。"
+                },
+                500: {
+                    q: "企業誤將支付給供應商的支票金額 $5,600，在現金簿中記錄為 $6,500。這項錯誤會如何影響現金簿的銀行欄結餘？",
+                    a: "這會導致現金簿的銀行欄結餘「少計 (Understated)」了 $900 ($6,500 - $5,600)。"
+                }
+            },
+            "pc": {
+                100: {
+                    q: "請解釋企業使用零用現金簿 (Petty Cash Book) 的其中一個主要原因。",
+                    a: "避免主現金簿 (Main Cash Book) 記錄過多零碎的小額交易；或者能更有效分工與控制內部小額開支。"
+                },
+                200: {
+                    q: "在「定額備用金制度」(Imprest System) 下，期初定額為 $2,000。本月共支出了 $1,550。請問期末應該補充 (Reimburse) 多少金額？",
+                    a: "$1,550 (補充金額必須等於該期實際支出的總額，以恢復原有的定額)。"
+                },
+                300: {
+                    q: "當員工代表公司墊付小額款項並要求報銷時，他必須填寫並由主管簽署哪一種文件？",
+                    a: "零用現金憑單 (Petty Cash Voucher)。"
+                },
+                400: {
+                    q: "在定額備用金制度下，當月底「補充」零用現金時，其雙重分錄 (Double entry) 應該如何編制？",
+                    a: "借記 (Debit) 零用現金簿 (Petty Cash Book)，貸記 (Credit) 銀行 (Bank) 或現金帳戶。"
+                },
+                500: {
+                    q: "若期末結算時，發現零用現金的「實存現金」比「帳面結餘」少 $50 。原因為何？",
+                    a: "漏記費用（Omitting expenses）、遺失憑單（Lost vouchers）或零用現金被盜（Theft）等原因，導致實際現金少於帳面結餘。"
+                }
+            },
+            "brs": {
+                100: {
+                    q: "請列舉一個導致銀行結單 (Bank Statement) 與現金簿 (Cash Book) 結餘不符的「時間差 (Timing difference)」原因。",
+                    a: "未兌現支票 (Unpresented cheques) 或 未存入賬項 (Lodgements not yet credited / Deposits in transit)。"
+                },
+                200: {
+                    q: "以下哪一項在編制調節表前，必須先用來「更新現金簿 (Update Cash Book)」：未兌現支票 (Unpresented Cheques) 還是 銀行手續費 (Bank Charges)？",
+                    a: "銀行手續費 (Bank Charges)。因為這是企業尚未得知但銀行已扣款的項目。"
+                },
+                300: {
+                    q: "收到銀行通知有一張客戶付款的支票被退回 (Dishonoured Cheque)，更新現金簿時應如何記錄？",
+                    a: "記入現金簿的「貸方 (Credit side)」銀行欄，以撤銷原先的收款記錄。"
+                },
+                400: {
+                    q: "什麼是「常行指示」(Standing Order)？它在更新現金簿時應記入借方還是貸方？",
+                    a: "企業指示銀行定期自動轉賬支付固定金額的安排。更新現金簿時應記入「貸方 (Credit side)」，因為這會使銀行資金減少。"
+                },
+                500: {
+                    q: "若從「更新後現金簿結餘」開始編製銀行往來調節表，對於「未存入賬項 (Lodgements not yet credited)」，應該加上 (Add) 還是減去 (Less) 才能求得銀行結單結餘？",
+                    a: "加上 (Add)。(更新後現金簿結餘 + 未存入賬項 - 未兌現支票 = 銀行結單結餘)"
+                }
+            }
+        };
+
+        let players = [];
+        let currentActiveQuestion = null;
+
+        // 初始化遊戲
+        function startGame() {
+            const count = parseInt(document.getElementById('player-count').value);
+            if (count < 1) return alert('請至少輸入 1 個參賽組別！');
+
+            // 建立玩家數據
+            players = [];
+            for (let i = 1; i <= count; i++) {
+                players.push({ name: `第 ${i} 組`, score: 0 });
+            }
+
+            // 隱藏設定畫面，顯示遊戲畫面
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+
+            buildBoard();
+            updateScoreboard();
+        }
+
+        // 建立遊戲面板
+        function buildBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+
+            // 1. 生成標頭
+            categories.forEach(cat => {
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                header.innerHTML = `${cat.name} <br><span>(${cat.eng})</span>`;
+                board.appendChild(header);
+            });
+
+            // 2. 生成分數按鈕 (100 -> 500)
+            const levels = [100, 200, 300, 400, 500];
+            levels.forEach(points => {
+                categories.forEach(cat => {
+                    const btn = document.createElement('button');
+                    btn.className = 'question-btn';
+                    btn.id = `btn-${cat.id}-${points}`;
+                    btn.innerText = `$${points}`;
+                    btn.onclick = () => openQuestion(cat.id, points);
+                    board.appendChild(btn);
+                });
+            });
+        }
+
+        // 更新計分板
+        function updateScoreboard() {
+            const sb = document.getElementById('scoreboard');
+            sb.innerHTML = '';
+
+            players.forEach((p, index) => {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.innerHTML = `
+                    <div class="player-name">👤 ${p.name}</div>
+                    <div class="player-score">$${p.score}</div>
+                    <div class="score-controls">
+                        <button onclick="manuallyAdjust(${index}, 100)" style="background-color:#4CAF50; color:white;">+100</button>
+                        <button onclick="manuallyAdjust(${index}, -100)" style="background-color:#f44336; color:white;">-100</button>
+                    </div>
+                `;
+                sb.appendChild(card);
+            });
+        }
+
+        // 手動調整分數
+        function manuallyAdjust(index, amount) {
+            players[index].score += amount;
+            updateScoreboard();
+        }
+
+        // 打開問題
+        function openQuestion(catId, points) {
+            const qData = questions[catId][points];
+            const catName = categories.find(c => c.id === catId).name;
+            
+            currentActiveQuestion = { catId, points };
+
+            document.getElementById('modal-title').innerText = `${catName} - $${points} (對應 ${points/100} 分 Bonus)`;
+            document.getElementById('modal-question').innerText = qData.q;
+            document.getElementById('modal-answer').innerText = `💡 參考答案：\n${qData.a}`;
+            
+            // 重置 Modal 狀態
+            document.getElementById('modal-answer').style.display = 'none';
+            document.getElementById('btn-show-answer').style.display = 'inline-block';
+            document.getElementById('score-award-zone').style.display = 'none';
+
+            document.getElementById('question-modal').style.display = 'flex';
+        }
+
+        // 顯示答案
+        function showAnswer() {
+            document.getElementById('modal-answer').style.display = 'block';
+            document.getElementById('btn-show-answer').style.display = 'none';
+            
+            // 顯示加分按鈕給特定組別
+            const zone = document.getElementById('award-buttons');
+            zone.innerHTML = '';
+            players.forEach((p, index) => {
+                const btn = document.createElement('button');
+                btn.innerText = `👍 ${p.name} 加分`;
+                btn.style.backgroundColor = '#4CAF50';
+                btn.style.color = 'white';
+                btn.onclick = () => awardPoints(index);
+                zone.appendChild(btn);
+            });
+            
+            document.getElementById('score-award-zone').style.display = 'block';
+        }
+
+        // 點選加分並關閉
+        function awardPoints(playerIndex) {
+            if (currentActiveQuestion) {
+                players[playerIndex].score += currentActiveQuestion.points;
+                disableButton(currentActiveQuestion.catId, currentActiveQuestion.points);
+            }
+            closeModal();
+        }
+
+        // 關閉 Modal (如果無人答對，也會停用該按鈕)
+        function closeModal() {
+            if (currentActiveQuestion) {
+                disableButton(currentActiveQuestion.catId, currentActiveQuestion.points);
+            }
+            document.getElementById('question-modal').style.display = 'none';
+            updateScoreboard();
+            currentActiveQuestion = null;
+        }
+
+        // 停用已選過的問題按鈕
+        function disableButton(catId, points) {
+            const btn = document.getElementById(`btn-${catId}-${points}`);
+            if (btn) btn.disabled = true;
+        }
+    </script>
+</body>
+</html>
