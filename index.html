@@ -72,9 +72,9 @@
 
         .grid-container {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr); /* 已更新為 4 欄以容納新主題 */
             gap: 15px;
-            max-width: 1200px;
+            max-width: 1300px;
             margin: 20px auto;
         }
 
@@ -82,9 +82,9 @@
             background-color: var(--blue-dark);
             border: 2px solid var(--white);
             color: var(--gold);
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             font-weight: bold;
-            padding: 20px 10px;
+            padding: 20px 5px;
             border-radius: 5px;
             display: flex;
             flex-direction: column;
@@ -94,7 +94,7 @@
         }
 
         .category-header span {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: var(--white);
             margin-top: 5px;
         }
@@ -189,6 +189,7 @@
             font-size: 1.8rem;
             line-height: 1.6;
             margin-bottom: 30px;
+            white-space: pre-line;
         }
 
         #modal-answer {
@@ -200,6 +201,7 @@
             border: 2px dashed var(--white);
             border-radius: 8px;
             background-color: rgba(0,0,0,0.3);
+            white-space: pre-line;
         }
 
         .modal-actions button {
@@ -250,7 +252,8 @@
         const categories = [
             { id: "cb", name: "現金簿", eng: "Cash Book" },
             { id: "pc", name: "零用現金簿", eng: "Petty Cash Book" },
-            { id: "brs", name: "銀行往來調節表", eng: "Bank Reconciliation Statement" }
+            { id: "brs", name: "銀行往來調節表", eng: "Bank Reconciliation Statement" },
+            { id: "spl", name: "損益表", eng: "Statement of Profit or Loss" } // 新增單元
         ];
 
         const questions = {
@@ -291,7 +294,7 @@
                 },
                 400: {
                     q: "在定額備用金制度下，當月底「補充」零用現金時，其雙重分錄 (Double entry) 應該如何編制？",
-                    a: "借記 (Debit) 零用現金簿 (Petty Cash Book)，貸記 (Credit) 銀行 (Bank) 或現金帳戶。"
+                    a: "借記 (Debit) 各項費用帳戶 (Expense accounts)，貸記 (Credit) 銀行 (Bank) 或現金帳戶。"
                 },
                 500: {
                     q: "若期末結算時，發現零用現金的「實存現金」比「帳面結餘」少 $50 。原因為何？",
@@ -318,6 +321,28 @@
                 500: {
                     q: "若從「更新後現金簿結餘」開始編製銀行往來調節表，對於「未存入賬項 (Lodgements not yet credited)」，應該加上 (Add) 還是減去 (Less) 才能求得銀行結單結餘？",
                     a: "加上 (Add)。(更新後現金簿結餘 + 未存入賬項 - 未兌現支票 = 銀行結單結餘)"
+                }
+            },
+            "spl": { // 新增的損益表題目數據
+                100: {
+                    q: "在多步式損益表（Statement of Profit or Loss）中，計算「銷貨毛利」（Gross Profit）的基本公式是什麼？",
+                    a: "銷貨收入 (Sales revenue) - 銷貨成本 (Cost of goods sold) = 銷貨毛利 (Gross Profit)。"
+                },
+                200: {
+                    q: "企業年底盤點發現有一筆客戶欠款確定無法收回，需正名為「壞帳」（Bad Debts）。請問壞帳在損益表中應列為什麼項目？",
+                    a: "應列為「營運開支 / 費用」（Operating expenses / Expenses），從毛利中扣除。"
+                },
+                300: {
+                    q: "本會計年度結束時，公司尚有未付的員工薪金 $4,000（應計費用 Accrued expenses）。在編製當年的損益表時，對薪金費用（Salaries expense）應作何種調整？",
+                    a: "應該將這筆 $4,000「加進（Add）」當年的薪金費用中，以符合應計概念（Accrual concept）。"
+                },
+                400: {
+                    q: "公司本年以現金收到未來兩年的租金收益共 $24,000。其中一半屬於明年的預收收益（Revenue received in advance）。請問今年損益表中應列示的租金收益（Rent revenue）是多少？",
+                    a: "$12,000。\n必須扣除屬於下一年度的 $12,000，損益表只記錄屬於本會計年度的收益。"
+                },
+                500: {
+                    q: "本年度以現金支付的廣告費為 $8,500。已知期初預付廣告費為 $1,000，期末應計未付廣告費為 $1,500。請問本年損益表內正確的廣告費（Advertising expense）是多少？",
+                    a: "$11,000。\n【計算方法】：\n本年支付 ($8,500) + 期初預付 ($1,000) + 期末應計 ($1,500) = $11,000。"
                 }
             }
         };
